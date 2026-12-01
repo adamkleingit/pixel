@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
 
+# onnxruntime-node postinstall otherwise downloads CUDA EP binaries on linux-x64
+# (404s in GHA; Whisper only needs CPU).
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 jobs:
   unit:
     name: unit

@@ -61,6 +61,8 @@ jobs:
           cache: npm
           registry-url: 'https://registry.npmjs.org'
       - if: steps.check.outputs.release == 'true'
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
         run: npm ci
 
       - if: steps.check.outputs.release == 'true'

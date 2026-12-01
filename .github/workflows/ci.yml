@@ -7,10 +7,15 @@ on:
   push:
     branches: [main]
 
+# onnxruntime-node postinstall otherwise downloads CUDA EP binaries on linux-x64
+# (404s in GHA; Whisper only needs CPU).
+env:
+  ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+
 jobs:
   unit:
     name: unit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -22,7 +27,7 @@ jobs:
 
   e2e:
     name: e2e
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -48,7 +53,7 @@ jobs:
   # packages changed without a covering changeset.
   changeset:
     name: changeset
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v5
@@ -63,7 +68,7 @@ jobs:
 
   pack-smoke:
     name: pack-smoke
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

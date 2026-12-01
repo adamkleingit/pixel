@@ -7,6 +7,8 @@ Pixel lets you edit your user interface visually:
 
 These are all automatically handled by your coding agent without any copy-pasting
 
+![Pixel demo](./docs/pixel_demo.mp4)
+
 ## Instructions for human:
 Simply copy-paste this into your existing coding agent:
 

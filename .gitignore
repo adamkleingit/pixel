@@ -22,3 +22,5 @@ test-results/
 playwright-report/
 .playwright/
 .playwright-mcp/
+# local full-res capture; README uses the compressed copy in docs/
+/pixel_demo.mp4

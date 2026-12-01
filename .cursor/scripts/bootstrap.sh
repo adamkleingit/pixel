@@ -2,6 +2,8 @@
 # Cursor Cloud environment install — idempotent; may run on every agent start.
 set -euo pipefail
 
+# Skip onnxruntime CUDA EP download (404s on linux-x64 without nvcc).
+export ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 npm ci
 npx playwright install chromium
 

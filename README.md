@@ -7,7 +7,7 @@ Pixel lets you edit your user interface visually:
 
 These are all automatically handled by your coding agent without any copy-pasting
 
-https://github.com/user-attachments/assets/98150092-2c29-437f-b5f6-99b0ce45404e
+https://github.com/user-attachments/assets/2ca14a96-e4f7-4d0b-bfb5-74d18e667cd6
 
 ## Copy/paste instructions for your agent:
 Simply copy-paste this into your existing coding agent:

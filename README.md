@@ -7,9 +7,9 @@ Pixel lets you edit your user interface visually:
 
 These are all automatically handled by your coding agent without any copy-pasting
 
-https://github.com/user-attachments/assets/98150092-2c29-437f-b5f6-99b0ce45404e
+https://github.com/user-attachments/assets/2ca14a96-e4f7-4d0b-bfb5-74d18e667cd6
 
-## Instructions for human:
+## Copy/paste instructions for your agent:
 Simply copy-paste this into your existing coding agent:
 
 ```
@@ -21,7 +21,7 @@ Your agent will guide you through the installation.
 After it's done - you will have an onboarding wizard inside your app/storybook
 
 
-## Installation instructions for agents (and brave humans):
+## Actual installation instructions for agents (and brave humans):
 First install @getpixel/ui and @getpixel/server in your codebase, and add to your package.json  
 
 Using npm/yarn/bun:

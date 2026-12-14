@@ -280,6 +280,18 @@ export interface PixelConfig {
    * localStorage). Set `false` to disable entirely. Default true.
    */
   onboarding?: boolean
+  /**
+   * Pixel coding agent (`@getpixel/agent`). When set, the floating bar shows an
+   * AI button that opens a bottom chat pane (AI SDK UI `useChat`) connected to
+   * this base URL. Omit to hide the control.
+   */
+  agent?: AgentConfig
+}
+
+/** Connection to the long-lived `@getpixel/agent` process. */
+export interface AgentConfig {
+  /** HTTP base URL, e.g. `http://localhost:41900`. WebSocket is derived at `/ws`. */
+  url: string
 }
 
 export interface BugReportConfig {

@@ -24,6 +24,6 @@ export default defineConfig({
   // outputs are overwritten deterministically each build, so a clean isn't needed.
   clean: false,
   treeshake: true,
-  // React is provided by the host app.
-  external: ['react', 'react-dom'],
+  // React and AI SDK UI are provided by the host app / peer install.
+  external: ['react', 'react-dom', '@ai-sdk/react', 'ai'],
 })

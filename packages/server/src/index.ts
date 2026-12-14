@@ -1,8 +1,5 @@
 import { execFile } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import cors from 'cors'
 import express from 'express'
 import multer from 'multer'
@@ -38,48 +35,6 @@ function openInFileManager(dir: string): void {
   execFile(cmd, [dir], () => {})
 }
 
-const HERE = dirname(fileURLToPath(import.meta.url))
-
-/**
- * Locate the directory of skills bundled with THIS package version — it holds one
- * subfolder per skill (`pixel/SKILL.md`, `stop-pixel/SKILL.md`, …). Published
- * layout puts it at `<pkg>/skill` (sibling of `dist`); in the dev repo it lives at
- * the monorepo root `skills/`. Checking the bundled copy first guarantees the
- * skills we install match the installed @getpixel/server version.
- */
-function resolveBundledSkillsDir(): string {
-  const candidates = [
-    join(HERE, '..', 'skill'), // published & post-build: dist/ or src/ → ../skill
-    join(HERE, '..', '..', '..', 'skills'), // dev monorepo root
-  ]
-  const found = candidates.find((c) => existsSync(join(c, 'pixel', 'SKILL.md')))
-  if (!found) throw new Error('bundled pixel skills not found')
-  return found
-}
-
-/**
- * `pixel-server install-skill [--global]` — copy every bundled skill (`pixel`,
- * `stop-pixel`, …) into the Claude Code skills dir (project `.claude/skills` by
- * default, `~/.claude/skills` with `--global`) so they always match the installed
- * package version. This is a Claude Code convenience; other agents can copy the
- * same `node_modules/@getpixel/server/skill/*` folders into their own skills dir.
- */
-function installSkills(): void {
-  const global = process.argv.includes('--global')
-  const base = global
-    ? join(homedir(), '.claude', 'skills')
-    : join(process.cwd(), '.claude', 'skills')
-  const srcDir = resolveBundledSkillsDir()
-  for (const name of readdirSync(srcDir)) {
-    const from = join(srcDir, name)
-    if (!existsSync(join(from, 'SKILL.md'))) continue // skip stray files
-    const dest = join(base, name)
-    mkdirSync(dest, { recursive: true })
-    cpSync(from, dest, { recursive: true })
-    console.log(`Installed ${name} skill → ${dest}`)
-  }
-}
-
 /** Parse `--key value` / `--flag` pairs from argv into a plain object. */
 function parseFlags(argv: string[]): Record<string, string> {
   const out: Record<string, string> = {}
@@ -99,14 +54,8 @@ function parseFlags(argv: string[]): Record<string, string> {
 }
 
 switch (process.argv[2]) {
-  case 'install-skill': {
-    installSkills()
-    process.exit(0)
-    break
-  }
   // `pixel-server watch` — block until a recording is ready, atomically claim it
-  // (inbox → working), print `{ id, dir }` as JSON, and exit. The skill runs this
-  // in the background and is re-invoked when it exits.
+  // (inbox → working), print `{ id, dir }` as JSON, and exit.
   case 'watch': {
     const claimed = await watchAndClaim(resolveRoot())
     console.log(JSON.stringify(claimed))

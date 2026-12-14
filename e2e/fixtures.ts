@@ -12,8 +12,10 @@ const HERE = dirname(fileURLToPath(import.meta.url))
  *  the main checkout's (the two share a machine during the refactor). */
 export const SERVER_PORT = 41890
 export const EXAMPLE_PORT = 5281
+export const AGENT_PORT = 41901
 export const SERVER_URL = `http://localhost:${SERVER_PORT}`
 export const EXAMPLE_URL = `http://localhost:${EXAMPLE_PORT}`
+export const AGENT_URL = `http://localhost:${AGENT_PORT}`
 
 /** Isolated dropbox the test server writes into (gitignored, wiped per run). */
 export const PIXEL_DIR = join(HERE, '.artifacts', 'pixel')

@@ -16,6 +16,17 @@ const SERVER_URL =
   (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PIXEL_SERVER_URL ??
   'http://localhost:41889'
 
+function resolveAgentUrl(): string {
+  if (typeof window !== 'undefined') {
+    const fromQuery = new URLSearchParams(window.location.search).get('agentUrl')
+    if (fromQuery) return fromQuery
+  }
+  return (
+    (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_PIXEL_AGENT_URL ??
+    'http://localhost:41900'
+  )
+}
+
 // Whisper language names (Transformers.js). 'english' is Whisper's default.
 const LANGUAGES = [
   'english',
@@ -335,6 +346,9 @@ export function App() {
         language,
         // Show the floating bar always (center-right, 30% opacity by default).
         bar: { always: true },
+        // Coding agent panel (AI SDK UI) — talks to @getpixel/agent.
+        // `?agentUrl=` overrides for e2e (e.g. a closed port to force disconnect UX).
+        agent: { url: resolveAgentUrl() },
         // "Report a bug" button → records screen + mic. The token is minted by
         // the Pixel server we're already connected to (POST /bug-report); the
         // recording uploads directly to Vercel Blob.

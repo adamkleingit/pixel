@@ -1,0 +1,53 @@
+{
+  "name": "@getpixel/agent",
+  "version": "0.6.0",
+  "description": "Pixel coding agent: claims dropbox tasks and runs them through AI SDK HarnessAgent (Claude Code / Cursor).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adamkleingit/pixel.git",
+    "directory": "packages/agent"
+  },
+  "homepage": "https://github.com/adamkleingit/pixel#readme",
+  "bugs": {
+    "url": "https://github.com/adamkleingit/pixel/issues"
+  },
+  "type": "module",
+  "bin": {
+    "pixel-agent": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "dev": "node ../server/scripts/free-port.mjs 41900 && PIXEL_AGENT_PORT=41900 PIXEL_PROJECT_DIR=../../examples/basic tsx watch src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "prepack": "cp ../../README.md README.md",
+    "postpack": "rm -f README.md"
+  },
+  "dependencies": {
+    "@ai-sdk/harness": "^1.0.209",
+    "@ai-sdk/harness-claude-code": "^1.0.213",
+    "@ai-sdk/harness-cursor": "^1.0.124",
+    "@getpixel/server": "0.6.0",
+    "ai": "^7.1.5",
+    "ai-sandbox-local": "^0.1.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "tsup": "^8.3.5",
+    "tsx": "^4.21.0",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import {
+  AGENT_PORT,
+  AGENT_URL,
   EXAMPLE_DIR,
   EXAMPLE_PORT,
   EXAMPLE_URL,
@@ -60,6 +62,16 @@ export default defineConfig({
       },
     },
     {
+      command: 'node e2e/mock-agent.mjs',
+      url: `${AGENT_URL}/health`,
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      stderr: 'pipe',
+      env: {
+        PIXEL_AGENT_PORT: String(AGENT_PORT),
+      },
+    },
+    {
       // Build the SDK (the example consumes its dist), then serve the example,
       // pointed at the test server's port.
       command: `npm run build -w @getpixel/ui && npm run dev -w @getpixel/example -- --port ${EXAMPLE_PORT} --strictPort`,
@@ -68,6 +80,7 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         VITE_PIXEL_SERVER_URL: SERVER_URL,
+        VITE_PIXEL_AGENT_URL: AGENT_URL,
       },
     },
   ],

@@ -53,11 +53,15 @@
     "postpack": "rm -f README.md"
   },
   "dependencies": {
+    "@ai-sdk/react": "^4.0.201",
     "@vercel/blob": "^1.1.1",
+    "ai": "^7.1.5",
     "fix-webm-duration": "^1.0.5",
     "html-to-image": "^1.11.13"
   },
   "peerDependencies": {
+    "@ai-sdk/react": ">=3",
+    "ai": ">=5",
     "react": ">=18",
     "react-dom": ">=18",
     "vite": ">=5"
@@ -71,6 +75,12 @@
   },
   "peerDependenciesMeta": {
     "vite": {
+      "optional": true
+    },
+    "@ai-sdk/react": {
+      "optional": true
+    },
+    "ai": {
       "optional": true
     }
   }

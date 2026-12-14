@@ -4,11 +4,12 @@
     {
       "name": "dev",
       "command": "npm run dev",
-      "description": "UI watch + Pixel ingest server (41889) + example app (5280)"
+      "description": "UI watch + ingest server (41889) + agent (41900) + example app (5280)"
     }
   ],
   "ports": [
     { "name": "example app", "port": 5280 },
-    { "name": "pixel server", "port": 41889 }
+    { "name": "pixel server", "port": 41889 },
+    { "name": "pixel agent", "port": 41900 }
   ]
 }

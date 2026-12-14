@@ -16,15 +16,21 @@
   "bin": {
     "pixel-server": "./dist/index.js"
   },
+  "exports": {
+    ".": "./dist/index.js",
+    "./dropbox": {
+      "types": "./dist/dropbox.d.ts",
+      "import": "./dist/dropbox.js"
+    }
+  },
   "files": [
-    "dist",
-    "skill"
+    "dist"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsup && node scripts/bundle-skill.mjs",
+    "build": "tsup",
     "start": "node dist/index.js",
     "dev": "node scripts/free-port.mjs 41889 && PIXEL_PORT=41889 PIXEL_PROJECT_DIR=../../examples/basic tsx watch src/index.ts",
     "typecheck": "tsc --noEmit",

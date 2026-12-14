@@ -7,9 +7,9 @@ Pixel lets you edit your user interface visually:
 
 These are all automatically handled by your coding agent without any copy-pasting
 
-https://github.com/user-attachments/assets/98150092-2c29-437f-b5f6-99b0ce45404e
+https://github.com/user-attachments/assets/09578de8-1d11-441b-b695-aa52d3186800
 
-## Instructions for human:
+## Copy/paste instructions for your agent:
 Simply copy-paste this into your existing coding agent:
 
 ```
@@ -21,7 +21,7 @@ Your agent will guide you through the installation.
 After it's done - you will have an onboarding wizard inside your app/storybook
 
 
-## Installation instructions for agents (and brave humans):
+## Actual installation instructions for agents (and brave humans):
 First install the packages and add them to your package.json:
 
 ```bash

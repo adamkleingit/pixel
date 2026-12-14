@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { UIMessage } from 'ai'
 import type { BlipData } from './draw/blip'
 import type { Token } from './pixel-common'
 import type {
@@ -98,6 +99,22 @@ export interface PixelContextValue {
   tasks: Task[]
   /** True when the last task poll failed — the server appears to be unreachable. */
   serverDown: boolean
+  /**
+   * Base URL of `@getpixel/agent` when `config.agent` is set; null otherwise.
+   * Drives the AI bar button and bottom Agent pane.
+   */
+  agentUrl: string | null
+  /** Whether the agent pane is open. */
+  agentOpen: boolean
+  toggleAgent: () => void
+  /** True when the agent WebSocket/health check failed (only when agentUrl is set). */
+  agentDown: boolean
+  /** Agent turn status from the WebSocket (`idle` / `busy` / `unknown`). */
+  agentStatus: 'idle' | 'busy' | 'unknown'
+  /** Whether the agent WebSocket is currently open. */
+  agentConnected: boolean
+  /** In-memory messages pushed by the agent (task turns); PoC, not persisted. */
+  agentMessages: UIMessage[]
   /** Reveal a recording's folder in the OS file manager (no-op if the sink can't). */
   openTask: (id: string) => void
   /** The project's design tokens, fetched from the sink (GET /tokens). Empty when

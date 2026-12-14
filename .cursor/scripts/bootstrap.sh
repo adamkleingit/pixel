@@ -9,9 +9,6 @@ npx playwright install chromium
 
 # Example app imports @getpixel/ui from dist/, not source — prebuild for fast boot.
 npm run build -w @getpixel/ui
+npm run build -w @getpixel/server
 
-# Install Pixel agent skills (canonical source: skills/ at repo root).
-mkdir -p .claude/skills
-cp -r skills/pixel skills/stop-pixel .claude/skills/
-
-echo "✓ Pixel Cloud bootstrap complete (deps, UI build, pixel + stop-pixel skills)"
+echo "✓ Pixel Cloud bootstrap complete (deps, UI + server build)"

@@ -15,8 +15,8 @@ export function resolveTaskTimeoutMs(): number {
 
 /**
  * The on-disk dropbox layout — the single source of truth for where recordings
- * live and how they move through it. The skill drives this exclusively through
- * the `watch` / `done` CLI subcommands so it never has to know these paths.
+ * live and how they move through it. `@getpixel/agent` (and the `watch` / `done`
+ * CLI) drive this through the exported helpers in this module.
  *
  *   <root>/inbox/<id>/     new, unclaimed recordings (fully written + processed)
  *   <root>/working/<id>/   claimed, being handled
@@ -152,8 +152,7 @@ export async function claimNext(root = resolveRoot()): Promise<Claimed | null> {
 
 /**
  * Block until a ready recording can be claimed, then claim and return it. Polls
- * `inbox/` every `intervalMs`. Used by the `watch` subcommand, which the skill
- * runs in the background; the harness re-invokes the agent when it exits.
+ * `inbox/` every `intervalMs`. Used by `@getpixel/agent` and the `watch` CLI.
  */
 export async function watchAndClaim(
   root = resolveRoot(),

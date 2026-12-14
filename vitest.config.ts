@@ -12,6 +12,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: 'agent',
+          environment: 'node',
+          include: ['packages/agent/src/**/*.test.ts'],
+        },
+      },
+      {
+        test: {
           name: 'ui',
           environment: 'jsdom',
           include: ['packages/ui/src/**/*.test.{ts,tsx}'],

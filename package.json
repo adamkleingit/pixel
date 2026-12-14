@@ -8,11 +8,13 @@
     "examples/*"
   ],
   "scripts": {
-    "build": "npm run build -w @getpixel/ui && npm run build -w @getpixel/server",
+    "build": "npm run build -w @getpixel/ui && npm run build -w @getpixel/server && npm run build -w @getpixel/agent",
     "ui": "npm run dev -w @getpixel/ui",
     "server": "npm run dev -w @getpixel/server",
+    "agent": "npm run dev -w @getpixel/agent",
     "example": "npm run dev -w @getpixel/example",
-    "dev": "npm run build -w @getpixel/ui && npm-run-all --parallel ui server example",
+    "pixel": "npm-run-all --parallel server agent",
+    "dev": "npm run build -w @getpixel/ui && npm-run-all --parallel ui server agent example",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

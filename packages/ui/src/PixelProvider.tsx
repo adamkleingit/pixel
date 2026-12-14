@@ -36,6 +36,7 @@ import { installConsoleCapture } from './bug-report'
 import type { BlipData } from './draw/blip'
 import { eventInInlineEdit, eventInOwnUI } from './own-ui'
 import type { Token } from './pixel-common'
+import { useAgentConnection } from './agent/use-agent-connection'
 import type {
   CommentPayload,
   EditPayload,
@@ -142,6 +143,20 @@ export function PixelProvider({
   // The project's design tokens, fetched from the sink (GET /tokens). Feeds the
   // design pane's pickers + the on-canvas drag snap-to-token.
   const [designTokens, setDesignTokens] = useState<Token[]>([])
+
+  // Coding agent (`@getpixel/agent`) — optional WS connection for status + push.
+  const agentUrl = config.agent?.url ?? null
+  const {
+    agentDown,
+    status: agentStatus,
+    connected: agentConnected,
+    pushedMessages: agentMessages,
+  } = useAgentConnection(agentUrl ?? undefined)
+  const [agentOpen, setAgentOpen] = useState(false)
+  const toggleAgent = useCallback(() => {
+    if (!agentUrl) return
+    setAgentOpen((o) => !o)
+  }, [agentUrl])
 
   // Adopt the in-flight recorder if there is one; otherwise start null. useRef's
   // initializer only runs on first render, so this is the adoption hook.
@@ -966,6 +981,13 @@ export function PixelProvider({
       resend,
       tasks,
       serverDown,
+      agentUrl,
+      agentOpen,
+      toggleAgent,
+      agentDown,
+      agentStatus,
+      agentConnected,
+      agentMessages,
       openTask,
       designTokens,
       bugReport: config.bugReport ?? null,
@@ -1013,6 +1035,13 @@ export function PixelProvider({
       resend,
       tasks,
       serverDown,
+      agentUrl,
+      agentOpen,
+      toggleAgent,
+      agentDown,
+      agentStatus,
+      agentConnected,
+      agentMessages,
       openTask,
       designTokens,
       config.bugReport,

@@ -20,7 +20,13 @@ beforeEach(() => {
     document.body.appendChild(el)
     return el
   }) as typeof document.elementFromPoint
-  localStorage.clear()
+  // Node may inject a broken `localStorage` (see --localstorage-file warning);
+  // prefer the Storage API when present, otherwise no-op.
+  try {
+    globalThis.localStorage?.clear?.()
+  } catch {
+    /* ignore */
+  }
 })
 
 afterEach(() => {

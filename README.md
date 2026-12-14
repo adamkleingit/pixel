@@ -22,16 +22,15 @@ After it's done - you will have an onboarding wizard inside your app/storybook
 
 
 ## Installation instructions for agents (and brave humans):
-First install @getpixel/ui and @getpixel/server in your codebase, and add to your package.json  
+First install the packages and add them to your package.json:
 
-Using npm/yarn/bun:
 ```bash
-npm install @getpixel/ui @getpixel/server
-yarn add @getpixel/ui @getpixel/server
-bun install @getpixel/ui @getpixel/server
+npm install @getpixel/ui @getpixel/server @getpixel/agent
+yarn add @getpixel/ui @getpixel/server @getpixel/agent
+bun install @getpixel/ui @getpixel/server @getpixel/agent
 ```
 
-Then add the provider, remount boundary, and overlay to your app:
+Then add the provider, **remount boundary**, and overlay to your app:
 ```tsx
 import { PixelProvider, PixelStateRoot, Overlay, httpSink } from '@getpixel/ui'
 
@@ -43,7 +42,11 @@ export function Root() {
   return (
     <PixelProvider
       isEnabled={enabled}
-      config={{ sink: httpSink('http://localhost:41789'), bar: { always: true } }}
+      config={{
+        sink: httpSink('http://localhost:41789'),
+        agent: { url: 'http://localhost:41900' },
+        bar: { always: true },
+      }}
     >
       {/* Remount boundary for time travel (States pane). Keep Overlay outside. */}
       <PixelStateRoot enabled={enabled}>
@@ -57,9 +60,14 @@ export function Root() {
 
 `isEnabled={false}` makes the provider completely inert — no styles, no keyboard
 shortcuts, no event capture, and `start()` does nothing. Render `<Overlay />`
-behind the same flag so the floating bar is dev-only too. `<PixelStateRoot>` is
-required for the States pane — without it, clicking a captured state can't remount
-the tree to freeze the UI to that frame.
+behind the same flag so the floating bar is dev-only too.
+
+### Time travel remount boundary (required)
+
+`<PixelStateRoot>` is **required** for the States pane (time travel). Wrap your
+**app content** in it; keep `<Overlay />` **outside**. Without this boundary,
+clicking a captured state can't remount the tree to freeze the UI to that frame.
+See [Time travel — state history](#time-travel--state-history-pixel-react) below.
 
 Then add the bundler plugin, below — **the runtime flag alone does not keep Pixel
 out of your production bundle.**
@@ -169,39 +177,37 @@ and drops the mic, **ending any recording**. The guard holds HMR back until you
 > primitive (returns true while a session is active — decline/defer the update),
 > which the provider drives the same way.
 
-### Install the Pixel skills into your coding agent
+### Add an npm script to launch server + agent
 
-Pixel ships its agent instructions as **skill files** inside the installed
-package — they work with any coding agent (Claude Code, Cursor, Codex, …), you
-just drop them wherever your agent loads reusable instructions from:
+Pixel no longer uses coding-agent skills. Add a script that starts the ingest
+server and the coding agent together:
 
-```
-node_modules/@getpixel/server/skill/pixel/SKILL.md        # start + watch loop
-node_modules/@getpixel/server/skill/stop-pixel/SKILL.md   # stop watching
-```
-
-The simplest way is to let your agent install them. Paste this into your coding
-agent:
-
-```
-Install the Pixel skills for this project. They ship in the installed package at
-node_modules/@getpixel/server/skill/ — two subfolders, `pixel` and `stop-pixel`,
-each with a SKILL.md. Copy each subfolder into wherever you load skills / rules /
-custom instructions from, keeping the folder name. For example:
-  • Claude Code → .claude/skills/<name>/SKILL.md (or ~/.claude/skills for global)
-  • Cursor → .cursor/rules/<name>.md
-  • otherwise → your agent's equivalent instructions directory
-After copying, I should be able to trigger them with "pixel" and "stop pixel".
+```json
+{
+  "scripts": {
+    "pixel": "PIXEL_PROJECT_DIR=. npx concurrently -k \"npx @getpixel/server\" \"npx @getpixel/agent\""
+  }
+}
 ```
 
-> **Claude Code shortcut:** `npx @getpixel/server install-skill` copies both
-> skills into `.claude/skills/` for you (add `--global` for `~/.claude/skills`).
+Then run `npm run pixel`. Point `httpSink` at the server (default
+`http://localhost:41789`) and `config.agent.url` at the agent (default
+`http://localhost:41900`).
+
+The agent claims tasks from `.pixel/` and applies them via AI SDK Harnesses
+(Claude Code or Cursor). Choose the harness with `--harness claude-code|cursor`
+(or `PIXEL_HARNESS`). Auth prefers native CLI login (`auth: auto`); Claude Code
+works with a local subscription login. Cursor may need `CURSOR_API_KEY` if native
+resolution fails.
 
 ## Running
-1. Send **"pixel"** (or "start pixel") to your coding agent
-2. Start recording by double-tapping **Space** inside your app
-3. Describe your changes. Single **Space** to pause/resume, double **Space** to finish, **Esc** to cancel
-4. Your agent will do the rest
+1. Run `npm run pixel` (server + agent)
+2. Open your app with Pixel enabled
+3. Edit / comment / record, then Save — or open the AI icon in the bar to chat
+4. The agent applies changes automatically
+
+If the UI can't reach the server or agent, it shows a **Copy** prompt you can
+paste into your coding agent to start Pixel.
 
 ### Configuration
 
@@ -211,6 +217,7 @@ SDK (`PixelProvider` `config` prop):
 <PixelProvider
   config={{
     sink: httpSink('http://localhost:41789'),
+    agent: { url: 'http://localhost:41900' }, // AI pane + agent WebSocket
     language: 'english',        // transcription hint; defaults to browser locale in the example
     passthrough: false,        // initial tool: false = mouse tool on (inert + draw), true = no tool (clicks pass through)
     stopDelayMs: 500,          // keep recording this long after Stop
@@ -256,14 +263,22 @@ Server (env vars):
   defaults to English**, so set this if you narrate in another language.
 - `PIXEL_WHISPER_TASK` — `transcribe` (default) or `translate` (→ English).
 
-Start the server with `PIXEL_PROJECT_DIR` set:
+Agent (env / flags):
+- `--harness` / `PIXEL_HARNESS` — `claude-code` (default) or `cursor`
+- `--model` / `PIXEL_AGENT_MODEL` — optional harness model id
+- `--port` / `PIXEL_AGENT_PORT` — HTTP+WS port (default `41900`)
+- `--project-dir` / `PIXEL_PROJECT_DIR` — sandbox working directory
+
+Start server + agent with `PIXEL_PROJECT_DIR` set:
 
 ```bash
 # single-package app (run from the app root)
-PIXEL_PROJECT_DIR=. npx @getpixel/server
+npm run pixel
+# or:
+PIXEL_PROJECT_DIR=. npx concurrently -k "npx @getpixel/server" "npx @getpixel/agent"
 
 # monorepo — point at the package that owns the UI + design tokens
-PIXEL_PROJECT_DIR=packages/client npx @getpixel/server
+PIXEL_PROJECT_DIR=packages/client npm run pixel
 ```
 
 > **Using a component workbench?** See [Using Pixel with Storybook](#using-pixel-with-storybook) —
@@ -344,8 +359,11 @@ like a hard refresh in any app). Everything short of a reload is preserved.
     written as `edits.json` (no transcription).
 
   It also extracts the project's **design tokens** for the in-app design pane
-  (`GET /tokens`) — see below. The bundled **`pixel` skill** drives the agent
-  side: claim a task, recognize its kind, and carry it out.
+  (`GET /tokens`) — see below. Dropbox helpers are exported as
+  `@getpixel/server/dropbox` for the coding agent.
+- **`@getpixel/agent`** — long-lived process that claims dropbox tasks and applies
+  them via AI SDK `HarnessAgent` (Claude Code or Cursor on `ai-sandbox-local`).
+  Exposes AI SDK UI chat (`POST /api/chat`) and a WebSocket (`/ws`) for status.
 - **`examples/basic`** (`@getpixel/example`) — a Vite React app that consumes
   `@getpixel/ui` as a published (built) package.
 
@@ -538,7 +556,7 @@ wrapper from your dev entry — pixel-react warns in the console if it finds one
 git clone https://github.com/adamkleingit/pixel
 cd pixel
 npm install
-npm run build            # build @getpixel/ui + @getpixel/server
+npm run build            # build @getpixel/ui + @getpixel/server + @getpixel/agent
 
 # terminal 1 — the server (writes ./.pixel/inbox/<id>/)
 npm run server          # http://localhost:41789
@@ -576,7 +594,7 @@ the linked suite silently tolerates. All three run on every PR (`.github/workflo
 ## Releasing
 
 Versioning + publishing is automated with [changesets](https://github.com/changesets/changesets).
-`@getpixel/ui` and `@getpixel/server` are versioned in **lockstep** (same version, always
+`@getpixel/ui`, `@getpixel/server`, and `@getpixel/agent` are versioned in **lockstep** (same version, always
 published together).
 
 Releases are **fully automatic on merge to `main`** — there's no separate release PR

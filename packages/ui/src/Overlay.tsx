@@ -32,6 +32,13 @@ import {
   type CommentDraft,
 } from './comments/CommentLayer'
 import { setCommentActionHandlers } from './comments/comment-actions'
+import { AgentPane } from './agent/AgentPane'
+import {
+  buildDisconnectCopy,
+  disconnectLabel,
+  type DisconnectTarget,
+} from './agent/disconnect-copy'
+import { useCopyDisconnect } from './agent/use-agent-connection'
 import type { BarPosition, Task, TaskStatus } from './types'
 
 export interface OverlayProps {
@@ -75,6 +82,8 @@ const ICONS = {
   // Bug (Lucide "bug"): body + legs + antennae.
   bug: 'm8 2 1.88 1.88M14.12 3.88 16 2M9 7.13v-1a3.003 3.003 0 1 1 6 0v1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.97 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4',
   check: 'M5 12l5 5L20 7',
+  // Sparkles / AI agent.
+  agent: 'M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3zM5 16l.9 2.1L8 19l-2.1.9L5 22l-.9-2.1L2 19l2.1-.9L5 16zM19 14l.7 1.7L21.4 16l-1.7.7L19 18.4l-.7-1.7L16.6 16l1.7-.7L19 14z',
 }
 
 const VERTICAL_POSITIONS = new Set(['center-left', 'center-right'])
@@ -708,6 +717,25 @@ function TimeTravelToggle({ on, onToggle }: { on: boolean; onToggle: () => void 
   )
 }
 
+/** Opens the bottom agent chat pane (`@getpixel/agent`). */
+function AgentToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`pixel-rec-btn${on ? ' active' : ''}`}
+      title={on ? 'Close agent' : 'Pixel agent'}
+      aria-label="Pixel agent"
+      aria-pressed={on}
+      onClick={onToggle}
+      data-pixel-tour="agent"
+    >
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
+        <path d={ICONS.agent} fill="currentColor" />
+      </svg>
+    </button>
+  )
+}
+
 /**
  * "Report a bug" button (bug icon) — records the screen + mic via getDisplayMedia
  * and uploads it (with a metadata sidecar: url, browser, console errors) to the
@@ -912,6 +940,10 @@ function RecBar() {
     toggleComment,
     timeTravel,
     toggleTimeTravel,
+    agentUrl,
+    agentOpen,
+    toggleAgent,
+    agentDown,
     passthrough,
     setPassthrough,
     bar,
@@ -925,8 +957,19 @@ function RecBar() {
   // Explicit dismiss — bar gone, but hotkeys (double Space / double Enter) stay live.
   const [hidden, setHidden] = useState(false)
   const [panelOpen, setPanelOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const copyDisconnect = useCopyDisconnect()
   const containRef = useContainEvents<HTMLDivElement>(true) // bar also contains Esc
   const tasksPanelRef = useRef<HTMLDivElement | null>(null)
+
+  const disconnectTarget: DisconnectTarget | null =
+    serverDown && (agentDown || !agentUrl)
+      ? 'both'
+      : serverDown
+        ? 'server'
+        : agentUrl && agentDown
+          ? 'agent'
+          : null
 
   // Entering record / edit / comment closes the changelog — those modes hide
   // the indicator, and leaving it open under a mode switch is confusing.
@@ -959,18 +1002,21 @@ function RecBar() {
   // something to show (active tasks, a server error, or a popup the user
   // opened). While editing/commenting/recording it's hidden.
   const showIndicator =
-    idle && !editing && !commenting && (serverDown || tasks.length > 0 || panelOpen)
+    idle &&
+    !editing &&
+    !commenting &&
+    (serverDown || (agentUrl && agentDown) || tasks.length > 0 || panelOpen)
   const indicator = showIndicator && (
     <TaskIndicator
       activeCount={activeCount}
-      serverDown={serverDown}
+      serverDown={Boolean(disconnectTarget)}
       open={panelOpen}
       onClick={() => setPanelOpen((o) => !o)}
     />
   )
   // The popup follows the live server state: the tasks list while connected, the
   // reused error toast (rendered by the caller) while the server is unreachable.
-  const tasksPopup = panelOpen && !serverDown && (
+  const tasksPopup = panelOpen && !disconnectTarget && (
     <TasksPanel
       tasks={tasks}
       anchor={panelAnchor(bar.position)}
@@ -978,16 +1024,23 @@ function RecBar() {
       panelRef={tasksPanelRef}
     />
   )
-  const serverDownToast = panelOpen && serverDown && (
+  const serverDownToast = panelOpen && disconnectTarget && (
     <ErrorToast
       message={
         <>
-          The Pixel server isn’t responding. Type <strong>pixel</strong> to your agent to start it —
+          {disconnectLabel(disconnectTarget)}. Copy this prompt to your coding agent to start Pixel —
           the bar reconnects automatically.
         </>
       }
-      actionLabel="Dismiss"
-      onAction={() => setPanelOpen(false)}
+      actionLabel={copied ? 'Copied' : 'Copy'}
+      onAction={() => {
+        void copyDisconnect(buildDisconnectCopy(disconnectTarget)).then((ok) => {
+          if (ok) {
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 2000)
+          }
+        })
+      }}
     />
   )
 
@@ -1121,6 +1174,7 @@ function RecBar() {
           {idle && <EditToggle on={false} onToggle={toggleEdit} />}
           {idle && <CommentToggle on={false} onToggle={toggleComment} />}
           {idle && <TimeTravelToggle on={timeTravel} onToggle={toggleTimeTravel} />}
+          {idle && agentUrl && <AgentToggle on={agentOpen} onToggle={toggleAgent} />}
         </>
       )}
 
@@ -1200,6 +1254,40 @@ function SaveError() {
   )
 }
 
+/** Always-on banner when the ingest server and/or coding agent are unreachable. */
+function DisconnectBanner() {
+  const { serverDown, agentUrl, agentDown } = usePixelContext()
+  const [copied, setCopied] = useState(false)
+  const copyDisconnect = useCopyDisconnect()
+  const target: DisconnectTarget | null =
+    serverDown && (agentDown || !agentUrl)
+      ? 'both'
+      : serverDown
+        ? 'server'
+        : agentUrl && agentDown
+          ? 'agent'
+          : null
+  if (!target) return null
+  return (
+    <ErrorToast
+      message={
+        <span data-pixel-tour="disconnect-banner">
+          {disconnectLabel(target)}. Copy a prompt for your coding agent to start Pixel.
+        </span>
+      }
+      actionLabel={copied ? 'Copied' : 'Copy'}
+      onAction={() => {
+        void copyDisconnect(buildDisconnectCopy(target)).then((ok) => {
+          if (ok) {
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 2000)
+          }
+        })
+      }}
+    />
+  )
+}
+
 /**
  * The single overlay surface mounted by the host. Renders the floating control
  * bar, click radar blips, and drag rectangles. Only the control bar receives
@@ -1221,6 +1309,9 @@ export function Overlay({ className }: OverlayProps) {
     editing,
     commenting,
     timeTravel,
+    agentOpen,
+    agentUrl,
+    agentDown,
     passthrough,
     designTokens,
   } = usePixelContext()
@@ -1237,7 +1328,15 @@ export function Overlay({ className }: OverlayProps) {
   // Surface the bar (and its indicator) whenever there's status worth showing,
   // even while idle: active recordings on the server, or a connection error.
   const showBar =
-    active || bar.always || serverDown || tasks.length > 0 || editing || commenting || timeTravel
+    active ||
+    bar.always ||
+    serverDown ||
+    (Boolean(agentUrl) && agentDown) ||
+    tasks.length > 0 ||
+    editing ||
+    commenting ||
+    timeTravel ||
+    agentOpen
 
   return createPortal(
     <EditHistoryProvider>
@@ -1255,6 +1354,8 @@ export function Overlay({ className }: OverlayProps) {
         {/* While editing a time-traveled version, hide the states pane entirely
             and show the normal edit UI (design pane); resume happens on exit. */}
         {timeTravel && !editing && <StatesPane />}
+        {agentOpen && agentUrl && <AgentPane />}
+        <DisconnectBanner />
         <SaveError />
         {rectFlashes.map((r) => (
           <RectFlashView key={r.id} flash={r} onDone={removeRectFlash} />

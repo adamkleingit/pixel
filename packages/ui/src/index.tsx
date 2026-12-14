@@ -25,6 +25,7 @@ export type {
   BarConfig,
   BarPosition,
   BugReportConfig,
+  AgentConfig,
   RecordingSink,
   Task,
   TaskStatus,
@@ -33,3 +34,5 @@ export type {
   CommentPayload,
   CommentRecord,
 } from './types'
+export { buildDisconnectCopy, disconnectLabel } from './agent/disconnect-copy'
+export type { DisconnectTarget } from './agent/disconnect-copy'
